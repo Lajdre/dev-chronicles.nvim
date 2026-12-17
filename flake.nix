@@ -3,33 +3,30 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
   };
 
   outputs =
+    { nixpkgs, ... }:
+    let
+      inherit (nixpkgs) lib;
+      forAllSystems = lib.genAttrs lib.systems.flakeExposed;
+    in
     {
-      self,
-      nixpkgs,
-      flake-utils,
-    }:
-    flake-utils.lib.eachDefaultSystem (
-      system:
-      let
-        pkgs = import nixpkgs { inherit system; };
-      in
-      {
-        devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            neovim-unwrapped
-            luajitPackages.nlua
-            luajitPackages.busted
-          ];
-          shellHook = ''
-            [[ -f .env ]] && set -a && source .env && set +a
-            echo "Ready. Run: busted tests"
-            [[ $DEVSHELL_SHELL ]] && exec "$DEVSHELL_SHELL"
-          '';
-        };
-      }
-    );
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              neovim-unwrapped
+              luajitPackages.nlua
+              luajitPackages.busted
+            ];
+            shellHook = "echo 'Ready. Run: busted tests'";
+          };
+        }
+      );
+    };
 }
