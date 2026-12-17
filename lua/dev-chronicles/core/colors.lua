@@ -180,14 +180,15 @@ function M.apply_highlights(buf, highlights)
   end
 end
 
----@param hex string
+---@param hex string?
 ---@return string?
 function M.check_and_normalize_hex_color(hex)
+  ---@type string?
   local h = hex
     and hex
       :gsub('%s+', '')
       :match('^#?([%da-fA-F][%da-fA-F][%da-fA-F][%da-fA-F][%da-fA-F][%da-fA-F])$')
-  return h and h:lower()
+  return h and h:lower() or nil
 end
 
 return M
