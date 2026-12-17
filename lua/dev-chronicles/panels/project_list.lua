@@ -19,7 +19,7 @@ function M.project_list(data, opts)
   M._changes = {}
   -- The default mappings for `q` and `<Esc>` are currently not overridden, so
   -- apart from initializing, this line also clears the `_changes` table
-  -- between executions. Also the user can quit the window in different ways.
+  -- between executions. Also the user can exit the window in different ways.
 
   local lines, highlights, lines_idx, width = {}, {}, 0, 0
 
@@ -527,7 +527,13 @@ function M._confirm_choices(win, data)
           return
         end
 
-        chronicles_data_ops.apply_changes_to_chronicles_data(data, M._changes)
+        local cached_data = require('dev-chronicles.utils.data').load_data(
+          require('dev-chronicles.utils.storage_paths').get_data_file()
+        )
+        if not cached_data then
+          return
+        end
+        chronicles_data_ops.apply_changes_to_chronicles_data(cached_data, M._changes)
 
         require('dev-chronicles.core.state').set_changes(M._changes)
         M._changes = {}

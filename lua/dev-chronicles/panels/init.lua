@@ -22,11 +22,10 @@ function M.panel(panel_type, panel_subtype, panel_subtype_args, opts)
 
   local session_base, session_active = state.get_session_info(opts.extend_today_to_4am)
   if session_active then
-    if panel_type ~= PanelType.List then
-      data = chronicles_data_ops.fork_chronicles_data_for_session(data, session_active.project_id)
-    end
+    local forked_data =
+      chronicles_data_ops.fork_chronicles_data_for_session(data, session_active.project_id)
     data = chronicles_data_ops.update_chronicles_data_with_session_data(
-      data,
+      forked_data,
       session_active,
       session_base,
       opts.track_days,

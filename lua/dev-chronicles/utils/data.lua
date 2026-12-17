@@ -175,4 +175,10 @@ function M.clear_file(path)
   return true
 end
 
+function M.invalidate_cache()
+  chronicles_data_cache.data = nil
+  chronicles_data_cache.file_mtime = nil
+  chronicles_data_cache.data_file = nil
+end
+
 return M

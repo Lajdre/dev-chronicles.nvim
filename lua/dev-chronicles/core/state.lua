@@ -98,6 +98,7 @@ function M.abort_session()
   session.project_name = nil
   session.changes = nil
   session.elapsed_so_far = nil
+  require('dev-chronicles.utils.data').invalidate_cache()
 end
 
 ---@param changes chronicles.SessionState.Changes
