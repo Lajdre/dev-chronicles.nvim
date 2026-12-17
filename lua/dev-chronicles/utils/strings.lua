@@ -197,18 +197,19 @@ function M.closure_place_label(target_line_arr, highlights, highlights_line)
       label_curr_col = label_curr_col + char_disp_width - 1
     end
 
-    if highlight then
-      local label_bytes = #label
+    local label_bytes = #label
+    local label_start_byte = label_left_margin_col + hl_bytes_shift
 
+    if highlight then
       table.insert(highlights, {
         line = highlights_line,
-        col = label_left_margin_col + hl_bytes_shift,
-        end_col = label_left_margin_col + label_bytes + hl_bytes_shift,
+        col = label_start_byte,
+        end_col = label_start_byte + label_bytes,
         hl_group = highlight,
       })
-
-      hl_bytes_shift = hl_bytes_shift + (label_bytes - label_display_width)
     end
+
+    hl_bytes_shift = hl_bytes_shift + (label_bytes - label_display_width)
   end
 end
 
