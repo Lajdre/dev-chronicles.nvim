@@ -307,18 +307,25 @@ function M.set_time_labels_above_bars_lines_hl(
 
   for _, bar in ipairs(bars_data) do
     if global_time_labels_row then
+      local global_project_time_formatted = time.format_time(
+        bar.global_project_time,
+        global_time_labels_as_hours_max,
+        global_time_labels_as_hours_min,
+        global_time_labels_round_hours_ge_x
+      )
+      local project_time_formatted = time.format_time(
+        bar.project_time,
+        time_labels_as_hours_max,
+        time_labels_as_hours_min,
+        time_labels_round_hours_ge_x
+      )
       if
         not project_global_time_opts.show_only_if_differs
-        or bar.global_project_time ~= bar.project_time
+        or global_project_time_formatted ~= project_time_formatted
       then
         strings.place_label_simple(
           global_time_labels_row,
-          time.format_time(
-            bar.global_project_time,
-            global_time_labels_as_hours_max,
-            global_time_labels_as_hours_min,
-            global_time_labels_round_hours_ge_x
-          ),
+          global_project_time_formatted,
           bar.left_margin_col,
           bar.width,
           highlights,
