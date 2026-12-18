@@ -45,7 +45,7 @@ function M.project_list(data, opts)
       M._change_project_color(data.projects, context)
     end,
     ['<CR>'] = function(context)
-      M._confirm_choices(context.win, data)
+      M._confirm_choices(context.win)
     end,
     ['D'] = function(context)
       M._mark_project(data.projects, context, 'D', 'DevChroniclesRed', true, function(project_id)
@@ -409,8 +409,7 @@ function M._change_project_color(data_projects, context)
 end
 
 ---@param win integer
----@param data chronicles.ChroniclesData
-function M._confirm_choices(win, data)
+function M._confirm_choices(win)
   if next(M._changes) == nil then
     notify.warn('Nothing to confim')
     return

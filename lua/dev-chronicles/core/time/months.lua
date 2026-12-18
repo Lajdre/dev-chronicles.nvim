@@ -130,7 +130,7 @@ function M.get_time_period_str_months(
           time_period = '01.' .. string.sub(start_month, 1, 2) .. ' — ' .. canonical_today_str
         else
           time_period = string.sub(start_month, 1, 2)
-            .. '—'
+            .. ' — '
             .. string.sub(end_month, 1, 2)
             .. '.'
             .. year_start
