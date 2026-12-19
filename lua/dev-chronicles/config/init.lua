@@ -9,6 +9,8 @@ local M = {
   _options = nil,
   ---@type boolean
   _setup_called = false,
+  ---@type boolean
+  _resolving_startup = false,
   ---@type chronicles.Options.Startup
   _startup_opts_defaults = {
     tracked_parent_dirs = {},
@@ -321,14 +323,11 @@ function M.setup(opts)
   if M._setup_called then
     require('dev-chronicles.utils.notify').fatal('setup() can only be called once')
   end
-  local user_opts = opts or {}
+  M._user_opts = opts or {}
   M._options = nil
   M._default_opts = nil
   M._setup_called = true
-  M._user_opts = user_opts
-  local startup_opts = resolve_startup_opts(M._startup_opts_defaults, user_opts)
-  M._startup_opts = startup_opts
-  require('dev-chronicles.core').init(startup_opts)
+  require('dev-chronicles.core').init(M.get_startup_opts())
 end
 
 ---Returns the fully resolved options, treat as read-only
@@ -354,7 +353,12 @@ function M.get_startup_opts()
   if M._startup_opts then
     return M._startup_opts
   end
+  if M._resolving_startup then
+    return M._startup_opts_defaults
+  end
+  M._resolving_startup = true
   local startup_opts = resolve_startup_opts(M._startup_opts_defaults, M._user_opts)
+  M._resolving_startup = false
   M._startup_opts = startup_opts
   return startup_opts
 end
