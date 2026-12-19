@@ -1,0 +1,26 @@
+name: Run CI
+on:
+  push:
+    branches: ['**'] # excludes tag pushes
+  pull_request: ~
+  workflow_call: ~
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run tests (${{ matrix.neovim_version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # nightly shouldn't cancel the stable run
+      matrix:
+        neovim_version: ['nightly', 'stable']
+    continue-on-error: ${{ matrix.neovim_version == 'nightly' }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run tests
+        uses: nvim-neorocks/nvim-busted-action@v1
+        with:
+          nvim_version: ${{ matrix.neovim_version }}
