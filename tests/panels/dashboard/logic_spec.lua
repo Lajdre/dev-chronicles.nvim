@@ -4,9 +4,9 @@ describe('panels.dashboard.logic', function()
   describe('construct_bar_representation', function()
     it('works when receiving header, body, and footer specs', function()
       local input = {
-        { ' ╔══▣◎▣══╗ ' },
-        { '║       ║' },
-        { ' ╚══▣◎▣══╝ ' },
+        header = { ' ╔══▣◎▣══╗ ' },
+        body = { '║       ║' },
+        footer = { ' ╚══▣◎▣══╝ ' },
       }
       local got = dashboard_logic.construct_bar_representation(input, 9, 1, 1)
 
@@ -32,7 +32,7 @@ describe('panels.dashboard.logic', function()
     it(
       'works when receiving only the body spec. All row width equal bar_width when bar_header_extends_by and bar_footer_extends_by equal 0',
       function()
-        local input = { {}, { '▉' }, {} }
+        local input = { body = { '▉' } }
         local got = dashboard_logic.construct_bar_representation(input, 9, 0, 0)
 
         assert.are.same({
@@ -58,7 +58,7 @@ describe('panels.dashboard.logic', function()
     it(
       'works when receiving only the body spec. All row width equal bar_width when bar_header_extends_by and bar_footer_extends_by equal 1',
       function()
-        local input = { {}, { '▉' }, {} }
+        local input = { header = {}, body = { '▉' }, footer = {} }
         local got = dashboard_logic.construct_bar_representation(input, 9, 1, 1)
 
         assert.are.same({
@@ -83,8 +83,8 @@ describe('panels.dashboard.logic', function()
 
     it('works for multiple-level body spec with a header', function()
       local input = {
-        { ' ▼ ' },
-        {
+        header = { ' ▼ ' },
+        body = {
           '███████',
           ' █████ ',
           '  ███  ',
@@ -92,7 +92,7 @@ describe('panels.dashboard.logic', function()
           ' █████ ',
           '███████',
         },
-        {},
+        footer = {},
       }
       local got = dashboard_logic.construct_bar_representation(input, 9, 1, 0)
 
@@ -130,7 +130,7 @@ describe('panels.dashboard.logic', function()
     end)
 
     it('falls back to "@" representation when body level is empty', function()
-      local input = { { 'head' }, {}, { 'foot' } }
+      local input = { header = { 'head' }, body = {}, footer = { 'foot' } }
 
       local got = dashboard_logic.construct_bar_representation(input, 9, 0, 0)
 
@@ -154,7 +154,7 @@ describe('panels.dashboard.logic', function()
     end)
 
     it('falls back to "@" when row width does not divide evenly', function()
-      local input = { { 'abc' }, { 'xy' }, { 'z' } }
+      local input = { header = { 'abc' }, body = { 'xy' }, footer = { 'z' } }
 
       local got = dashboard_logic.construct_bar_representation(input, 9, 0, 0)
 
