@@ -1,8 +1,8 @@
 local M = {}
 
----@param opts chronicles.Options
-function M.init(opts)
-  require('dev-chronicles.core.commands').setup_commands(opts)
+---@param startup_opts chronicles.Options.Startup
+function M.init(startup_opts)
+  require('dev-chronicles.core.commands').setup_commands(startup_opts)
 end
 
 ---Returns the id and name of the project if the supplied cwd should be

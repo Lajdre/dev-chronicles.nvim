@@ -1,13 +1,13 @@
 local M = {}
 
----@param opts chronicles.Options
-function M.setup_commands(opts)
-  M._setup_the_command(opts)
-  M._setup_autocmds(opts)
+---@param startup_opts chronicles.Options.Startup
+function M.setup_commands(startup_opts)
+  M._setup_the_command(startup_opts)
+  M._setup_autocmds(startup_opts)
 end
 
----@param opts chronicles.Options
-function M._setup_the_command(opts)
+---@param startup_opts chronicles.Options.Startup
+function M._setup_the_command(startup_opts)
   local api = require('dev-chronicles.api')
   local enums = require('dev-chronicles.core.enums')
   local notify = require('dev-chronicles.utils.notify')
@@ -18,36 +18,33 @@ function M._setup_the_command(opts)
     local first_arg = args[1]
 
     if #args == 0 then
-      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days, nil, opts)
+      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days)
     elseif first_arg == 'all' then
-      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.All, nil, opts)
+      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.All)
     elseif first_arg == 'days' then
       api.panel(
         enums.PanelType.Dashboard,
         enums.PanelSubtype.Days,
-        { start_offset = tonumber(args[2]), end_offset = tonumber(args[3]) },
-        opts
+        { start_offset = tonumber(args[2]), end_offset = tonumber(args[3]) }
       )
     elseif first_arg == 'months' then
       api.panel(
         enums.PanelType.Dashboard,
         enums.PanelSubtype.Months,
-        { start_date = args[2], end_date = args[3] },
-        opts
+        { start_date = args[2], end_date = args[3] }
       )
     elseif first_arg == 'years' then
       api.panel(
         enums.PanelType.Dashboard,
         enums.PanelSubtype.Years,
-        { start_date = args[2], end_date = args[3] },
-        opts
+        { start_date = args[2], end_date = args[3] }
       )
     elseif first_arg == 'today' then
-      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days, { start_offset = 0 }, opts)
+      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days, { start_offset = 0 })
     elseif first_arg == 'week' then
-      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days, { start_offset = 6 }, opts)
+      api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days, { start_offset = 6 })
     elseif first_arg == 'info' then
-      local session_base, session_active = api.get_session_info(opts.extend_today_to_4am)
+      local session_base, session_active = api.get_session_info()
       notify.notify(
         vim.inspect(
           session_active and vim.tbl_extend('error', session_active, session_base)
@@ -55,7 +52,7 @@ function M._setup_the_command(opts)
         )
       )
     elseif first_arg == 'list' then
-      api.panel(enums.PanelType.List, enums.PanelSubtype.All, nil, opts)
+      api.panel(enums.PanelType.List, enums.PanelSubtype.All, nil)
     elseif first_arg == 'abort' then
       api.abort_session()
       notify.notify('Session aborted')
@@ -67,8 +64,10 @@ function M._setup_the_command(opts)
     elseif first_arg == 'config' then
       if args[2] == 'default' then
         notify.notify(vim.inspect(require('dev-chronicles.config').get_default_opts()))
+      elseif args[2] == 'startup' then
+        notify.notify(vim.inspect(startup_opts))
       else
-        notify.notify(vim.inspect(opts))
+        notify.notify(vim.inspect(require('dev-chronicles.config').get_opts()))
       end
     elseif first_arg == 'clean' then
       api.clean_projects_day_data()
@@ -86,43 +85,36 @@ function M._setup_the_command(opts)
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Days,
-          { start_offset = tonumber(args[3]), end_offset = tonumber(args[4]) },
-          opts
+          { start_offset = tonumber(args[3]), end_offset = tonumber(args[4]) }
         )
       elseif args[2] == 'months' then
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Months,
-          { start_date = args[3], end_date = args[4] },
-          opts
+          { start_date = args[3], end_date = args[4] }
         )
       elseif args[2] == 'years' then
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Years,
-          { start_date = args[3], end_date = args[4] },
-          opts
+          { start_date = args[3], end_date = args[4] }
         )
       elseif args[2] == 'all' then
-        api.panel(enums.PanelType.Timeline, enums.PanelSubtype.All, nil, opts)
+        api.panel(enums.PanelType.Timeline, enums.PanelSubtype.All)
       else
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Days,
-          { start_offset = tonumber(args[2]), end_offset = tonumber(args[3]) },
-          opts
+          { start_offset = tonumber(args[2]), end_offset = tonumber(args[3]) }
         )
       end
     elseif first_arg == 'pause' then
-      require('dev-chronicles.displays.paused').display_pause(opts.extend_today_to_4am)
+      require('dev-chronicles.displays.paused').display_pause(startup_opts.extend_today_to_4am)
     elseif first_arg == 'showcase' then
       if args[2] == 'months' then
-        require('dev-chronicles.displays.showcase').display_showcase(
-          opts,
-          enums.PanelSubtype.Months
-        )
+        require('dev-chronicles.displays.showcase').display_showcase(enums.PanelSubtype.Months)
       else
-        require('dev-chronicles.displays.showcase').display_showcase(opts, enums.PanelSubtype.Days)
+        require('dev-chronicles.displays.showcase').display_showcase(enums.PanelSubtype.Days)
       end
     else
       notify.notify(
@@ -158,7 +150,7 @@ function M._setup_the_command(opts)
         if split[2] == 'timeline' or split[2] == 'tl' then
           return { 'days', 'months', 'years', 'all' }
         elseif split[2] == 'days' then
-          return { opts.dashboard.dashboard_days.n_by_default }
+          return { 'X' }
         elseif split[2] == 'months' then
           return { 'MM.YYYY' }
         elseif split[2] == 'years' then
@@ -173,14 +165,14 @@ function M._setup_the_command(opts)
   })
 end
 
----@param opts chronicles.Options
-function M._setup_autocmds(opts)
+---@param startup_opts chronicles.Options.Startup
+function M._setup_autocmds(startup_opts)
   local group = vim.api.nvim_create_augroup('DevChronicles', { clear = true })
 
   vim.api.nvim_create_autocmd('VimEnter', {
     group = group,
     callback = function()
-      require('dev-chronicles.core.state').start_session(opts)
+      require('dev-chronicles.core.state').start_session(startup_opts)
     end,
   })
 
@@ -188,11 +180,10 @@ function M._setup_autocmds(opts)
     group = group,
     callback = function()
       require('dev-chronicles.core.state').end_session(
-        require('dev-chronicles.utils.storage_paths').get_data_file(),
-        opts.track_days,
-        opts.min_session_time,
-        opts.extend_today_to_4am,
-        opts.backup
+        startup_opts.track_days,
+        startup_opts.min_session_time,
+        startup_opts.extend_today_to_4am,
+        startup_opts.backup
       )
     end,
   })

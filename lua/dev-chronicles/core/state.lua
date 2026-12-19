@@ -10,20 +10,20 @@ local session = {
   is_tracking = false,
 }
 
----@param opts chronicles.Options
-function M.start_session(opts)
-  if opts.runtime_opts.for_dev_state_override then
-    session = opts.runtime_opts.for_dev_state_override
+---@param startup_opts chronicles.Options.Startup
+function M.start_session(startup_opts)
+  if startup_opts.runtime_opts.for_dev_state_override then
+    session = startup_opts.runtime_opts.for_dev_state_override
     return
   end
 
   local project_id, project_name = require('dev-chronicles.core').is_project(
     vim.fn.getcwd(),
-    opts.tracked_parent_dirs,
-    opts.tracked_dirs,
-    opts.exclude_dirs_absolute,
-    opts.runtime_opts.parsed_exclude_subdirs_relative_map,
-    opts.differentiate_projects_by_folder_not_path
+    startup_opts.tracked_parent_dirs,
+    startup_opts.tracked_dirs,
+    startup_opts.exclude_dirs_absolute,
+    startup_opts.runtime_opts.parsed_exclude_subdirs_relative_map,
+    startup_opts.differentiate_projects_by_folder_not_path
   )
 
   if project_id and project_name then
@@ -125,12 +125,11 @@ function M.unpause_session()
   return true
 end
 
----@param data_file string
 ---@param track_days chronicles.Options.TrackDays
 ---@param min_session_time integer
 ---@param extend_today_to_4am boolean
 ---@param backup_opts chronicles.Options.Backup
-function M.end_session(data_file, track_days, min_session_time, extend_today_to_4am, backup_opts)
+function M.end_session(track_days, min_session_time, extend_today_to_4am, backup_opts)
   local session_base, session_active = M.get_session_info(extend_today_to_4am)
 
   local has_session = session_active and session_active.session_time >= min_session_time
@@ -143,6 +142,7 @@ function M.end_session(data_file, track_days, min_session_time, extend_today_to_
 
   local data_utils = require('dev-chronicles.utils.data')
   local chronicles_data_ops = require('dev-chronicles.core.chronicles_data_ops')
+  local data_file = require('dev-chronicles.utils.storage_paths').get_data_file()
 
   local data = data_utils.load_data(data_file)
   if not data then

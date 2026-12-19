@@ -5,7 +5,7 @@ local M = {
 
 function M._ensure_storage_paths()
   if not M._storage_paths then
-    M._storage_paths = require('dev-chronicles.config').get_opts().storage_paths
+    M._storage_paths = require('dev-chronicles.config').get_startup_opts().storage_paths
   end
 end
 

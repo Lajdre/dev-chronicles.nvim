@@ -1,13 +1,11 @@
 local M = {}
 
----@param opts? chronicles.Options
----@param panel_subtype? chronicles.Panel.Subtype
-function M.display_showcase(opts, panel_subtype)
+---@param panel_subtype chronicles.Panel.Subtype
+function M.display_showcase(panel_subtype)
   local time_days = require('dev-chronicles.core.time.days')
   local time_months = require('dev-chronicles.core.time.months')
   local time_years = require('dev-chronicles.core.time.years')
-  panel_subtype = panel_subtype or require('dev-chronicles.core.enums').PanelSubtype.Days
-  opts = opts or require('dev-chronicles.config').get_opts()
+  local opts = require('dev-chronicles.config').get_opts()
 
   local sample_data, mock_now =
     require('dev-chronicles.utils.sample_data').get_sample_chronicles_data()

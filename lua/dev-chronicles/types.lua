@@ -383,7 +383,7 @@
 --- -- Chronicles Options Base
 --- -- --------------------------------------------
 
----@class chronicles.Options
+---@class chronicles.Options.Startup
 ---@field tracked_parent_dirs string[] List of parent dirs to track
 ---@field tracked_dirs string[] List of dir paths to track
 ---@field exclude_subdirs_relative string[] List of subdirs to exclude from tracked_parent_dirs subdirs
@@ -393,10 +393,14 @@
 ---@field min_session_time integer Minimum session time in seconds
 ---@field track_days chronicles.Options.TrackDays
 ---@field extend_today_to_4am boolean
+---@field backup chronicles.Options.Backup
+---@field storage_paths chronicles.Options.StoragePaths
+---@field runtime_opts { for_dev_state_override?: chronicles.SessionState, parsed_exclude_subdirs_relative_map?: table<string, boolean>} -- exclude_subdirs_relative as a map
+
+---@class chronicles.Options.Panels
 ---@field dashboard chronicles.Options.Dashboard
 ---@field timeline chronicles.Options.Timeline
 ---@field project_list { show_help_hint: boolean }
 ---@field highlights chronicles.Options.HighlightDefinitions
----@field backup chronicles.Options.Backup
----@field storage_paths chronicles.Options.StoragePaths
----@field runtime_opts { for_dev_state_override?: chronicles.SessionState, parsed_exclude_subdirs_relative_map?: table<string, boolean>} -- exclude_subdirs_relative as a map
+
+---@class chronicles.Options: chronicles.Options.Startup, chronicles.Options.Panels
