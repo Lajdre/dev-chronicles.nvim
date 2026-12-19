@@ -246,6 +246,7 @@ local function resolve_startup_opts(startup_opts_defaults, user_opts)
     vim.deepcopy(startup_opts_defaults),
     vim.deepcopy(pick(user_opts, startup_opts_defaults_keys))
   )
+  require('dev-chronicles.config.checks').check_startup_opts(startup_opts)
 
   local utils = require('dev-chronicles.utils')
 
@@ -288,7 +289,6 @@ end
 ---@return chronicles.Options, chronicles.Options: options, defaults
 local function resolve_opts(startup_opts_defaults, default_dashboard_vars, startup_opts, user_opts)
   user_opts = user_opts or {}
-  local checks = require('dev-chronicles.config.checks')
 
   local default_opts = M._make_defaults_opts(startup_opts_defaults, default_dashboard_vars)
 
@@ -311,9 +311,7 @@ local function resolve_opts(startup_opts_defaults, default_dashboard_vars, start
     end
   end
 
-  if not checks.check_opts(merged_opts) then
-    require('dev-chronicles.utils.notify').fatal('Failed to parse the user config')
-  end
+  require('dev-chronicles.config.checks').check_panel_opts(merged_opts)
 
   return merged_opts, default_opts
 end
