@@ -225,7 +225,7 @@ end
 ---@param startup_opts_defaults chronicles.Options.Startup
 ---@param user_opts chronicles.Options?
 ---@return chronicles.Options.Startup
-local function resolve_startup_opts(startup_opts_defaults, user_opts)
+function M._resolve_startup_opts(startup_opts_defaults, user_opts)
   user_opts = user_opts or {}
   ---@type string[]
   local startup_opts_defaults_keys = vim.tbl_keys(startup_opts_defaults)
@@ -284,15 +284,12 @@ local function resolve_startup_opts(startup_opts_defaults, user_opts)
   return startup_opts
 end
 
----@param startup_opts_defaults chronicles.Options.Startup
----@param default_dashboard_vars chronicles.Options.Dashboard.DefaultVars
+---@param default_opts chronicles.Options
 ---@param startup_opts chronicles.Options.Startup
 ---@param user_opts chronicles.Options?
----@return chronicles.Options, chronicles.Options: options, defaults
-local function resolve_opts(startup_opts_defaults, default_dashboard_vars, startup_opts, user_opts)
+---@return chronicles.Options
+local function resolve_opts(default_opts, startup_opts, user_opts)
   user_opts = user_opts or {}
-
-  local default_opts = M._make_defaults_opts(startup_opts_defaults, default_dashboard_vars)
 
   ---@type chronicles.Options
   local merged_opts =
@@ -303,10 +300,10 @@ local function resolve_opts(startup_opts_defaults, default_dashboard_vars, start
 
   if
     merged_opts.dashboard.use_extra_default_dashboard_bar_reprs
-    and merged_opts.dashboard.bar_width == default_dashboard_vars.bar_width
-    and merged_opts.dashboard.bar_header_extends_by == default_dashboard_vars.bar_header_extends_by
-    and merged_opts.dashboard.bar_footer_extends_by == default_dashboard_vars.bar_footer_extends_by
-    and merged_opts.dashboard.bar_spacing == default_dashboard_vars.bar_spacing
+    and merged_opts.dashboard.bar_width == default_opts.dashboard.bar_width
+    and merged_opts.dashboard.bar_header_extends_by == default_opts.dashboard.bar_header_extends_by
+    and merged_opts.dashboard.bar_footer_extends_by == default_opts.dashboard.bar_footer_extends_by
+    and merged_opts.dashboard.bar_spacing == default_opts.dashboard.bar_spacing
   then
     for _, extra_bar_repr in ipairs(merged_opts.dashboard.extra_default_params_bar_reprs) do
       table.insert(merged_opts.dashboard.bar_reprs, extra_bar_repr)
@@ -315,7 +312,7 @@ local function resolve_opts(startup_opts_defaults, default_dashboard_vars, start
 
   require('dev-chronicles.config.checks').check_panel_opts(merged_opts)
 
-  return merged_opts, default_opts
+  return merged_opts
 end
 
 ---@param opts? chronicles.Options
@@ -336,13 +333,7 @@ function M.get_opts()
   if M._options then
     return M._options
   end
-  local options, default_opts = resolve_opts(
-    M._startup_opts_defaults,
-    M._default_dashboard_vars,
-    M.get_startup_opts(),
-    M._user_opts
-  )
-  M._default_opts = default_opts
+  local options = resolve_opts(M.get_default_opts(), M.get_startup_opts(), M._user_opts)
   M._options = options
   return options
 end
@@ -357,7 +348,7 @@ function M.get_startup_opts()
     return M._startup_opts_defaults
   end
   M._resolving_startup = true
-  local startup_opts = resolve_startup_opts(M._startup_opts_defaults, M._user_opts)
+  local startup_opts = M._resolve_startup_opts(M._startup_opts_defaults, M._user_opts)
   M._resolving_startup = false
   M._startup_opts = startup_opts
   return startup_opts
