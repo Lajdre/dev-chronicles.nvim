@@ -41,8 +41,7 @@ end
 
 ---@param data chronicles.ChroniclesData
 ---@param session_base chronicles.SessionBase
----@param start_date? string
----@param end_date? string
+---@param panel_subtype_args chronicles.Panel.Subtype.Args
 ---@param n_months_by_default integer
 ---@param period_indicator_opts chronicles.Options.Common.Header.PeriodIndicator
 ---@param construct_most_worked_on_project_arr boolean
@@ -50,17 +49,25 @@ end
 function M.get_dashboard_data_months(
   data,
   session_base,
-  start_date,
-  end_date,
+  panel_subtype_args,
   n_months_by_default,
   period_indicator_opts,
   construct_most_worked_on_project_arr
 )
   local time_months = require('dev-chronicles.core.time.months')
 
-  start_date = start_date
-    or time_months.get_previous_month(session_base.canonical_month_str, n_months_by_default - 1)
-  end_date = end_date or session_base.canonical_month_str
+  local start_date = time_months.resolve_months_boundary(
+    panel_subtype_args.start_date,
+    panel_subtype_args.start_offset,
+    session_base.canonical_month_str,
+    n_months_by_default - 1
+  )
+  local end_date = time_months.resolve_months_boundary(
+    panel_subtype_args.end_date,
+    panel_subtype_args.end_offset,
+    session_base.canonical_month_str,
+    0
+  )
 
   local l_pointer_month, l_pointer_year = time_months.extract_month_year(start_date)
   local r_pointer_month, r_pointer_year = time_months.extract_month_year(end_date)
@@ -175,8 +182,7 @@ end
 
 ---@param data chronicles.ChroniclesData
 ---@param canonical_today_str string
----@param start_offset? integer
----@param end_offset? integer
+---@param panel_subtype_args chronicles.Panel.Subtype.Args
 ---@param n_days_by_default integer
 ---@param construct_most_worked_on_project_arr boolean
 ---@param optimize_storage_for_x_days? integer
@@ -184,8 +190,7 @@ end
 function M.get_dashboard_data_days(
   data,
   canonical_today_str,
-  start_offset,
-  end_offset,
+  panel_subtype_args,
   n_days_by_default,
   period_indicator_opts,
   construct_most_worked_on_project_arr,
@@ -193,17 +198,25 @@ function M.get_dashboard_data_days(
 )
   local time_days = require('dev-chronicles.core.time.days')
 
-  start_offset = start_offset or n_days_by_default - 1
-  end_offset = end_offset or 0
-
   local DAY_SEC = 86400
-  local start_str = time_days.get_previous_day(canonical_today_str, start_offset)
-  local end_str = time_days.get_previous_day(canonical_today_str, end_offset)
+  local start_str = time_days.resolve_days_boundary(
+    panel_subtype_args.start_date,
+    panel_subtype_args.start_offset,
+    canonical_today_str,
+    n_days_by_default - 1
+  )
+  local end_str = time_days.resolve_days_boundary(
+    panel_subtype_args.end_date,
+    panel_subtype_args.end_offset,
+    canonical_today_str,
+    0
+  )
   -- Adding half a day handles DST issues given any reasonable time range. Not pretty, but no overhead.
   local unnormalized_start_ts = time_days.convert_day_str_to_timestamp(start_str)
   local start_ts = unnormalized_start_ts + 43200
   local end_ts = time_days.convert_day_str_to_timestamp(end_str, true)
   local canonical_today_timestamp = time_days.convert_day_str_to_timestamp(canonical_today_str)
+  local n_days_this_period = math.floor((end_ts - start_ts) / DAY_SEC) + 1
 
   if start_ts > end_ts then
     notify.warn(('start (%s) > end (%s)'):format(start_str, end_str))
@@ -217,9 +230,9 @@ function M.get_dashboard_data_days(
 
     if start_ts < oldest_allowed_ts then
       notify.warn(
-        ('start date of the requested period — %s — is older than the last %d stored days (optimize_storage_for_x_days). Since the storage optimization is done lazily, the data past this point could be incorrect. To see it, increase the optimize_storage_for_x_days option.'):format(
-          start_str,
-          optimize_storage_for_x_days
+        ('Day data is only kept for the last %d days (optimize_storage_for_x_days), and the requested period starts on %s, which is before that window. Days that far back may have already been lazily pruned, so the displayed times could be incomplete. To see it anyway or retain more day data, increase the optimize_storage_for_x_days option.'):format(
+          optimize_storage_for_x_days,
+          start_str
         )
       )
       return
@@ -285,7 +298,6 @@ function M.get_dashboard_data_days(
   end
 
   if next(projects_filtered_parsed) == nil and construct_most_worked_on_project_arr then
-    local n_days_this_period = math.floor(math.abs(end_ts - start_ts) / DAY_SEC) + 1
     for i = 1, n_days_this_period do
       most_worked_on_project_per_day[i] = false
     end
@@ -300,7 +312,7 @@ function M.get_dashboard_data_days(
     does_include_curr_date = canonical_today_timestamp >= unnormalized_start_ts
       and canonical_today_timestamp <= end_ts,
     time_period_str = time_days.get_time_period_str_days(
-      start_offset - end_offset + 1,
+      n_days_this_period,
       start_str,
       end_str,
       canonical_today_str,
@@ -312,8 +324,7 @@ end
 
 ---@param data chronicles.ChroniclesData
 ---@param session_base chronicles.SessionBase
----@param start_date? string
----@param end_date? string
+---@param panel_subtype_args chronicles.Panel.Subtype.Args
 ---@param n_years_by_default integer
 ---@param period_indicator_opts chronicles.Options.Common.Header.PeriodIndicator
 ---@param construct_most_worked_on_project_arr boolean
@@ -321,23 +332,31 @@ end
 function M.get_dashboard_data_years(
   data,
   session_base,
-  start_date,
-  end_date,
+  panel_subtype_args,
   n_years_by_default,
   period_indicator_opts,
   construct_most_worked_on_project_arr
 )
   local time_years = require('dev-chronicles.core.time.years')
 
-  if not start_date then
-    start_date = n_years_by_default == -1
-        and time_years.get_previous_year(session_base.canonical_year_str)
-      or time_years.get_previous_year(session_base.canonical_year_str, n_years_by_default - 1)
+  -- n_years_by_default set to -1 means that only the previous year should be shown
+  local is_start_supplied = panel_subtype_args.start_date ~= nil
+    or panel_subtype_args.start_offset ~= nil
+  local start_default_back = n_years_by_default == -1 and 1 or n_years_by_default - 1
+  local end_default_back = (n_years_by_default == -1 and not is_start_supplied) and 1 or 0
 
-    end_date = n_years_by_default == -1 and start_date or session_base.canonical_year_str
-  else
-    end_date = end_date or session_base.canonical_year_str
-  end
+  local start_date = time_years.resolve_years_boundary(
+    panel_subtype_args.start_date,
+    panel_subtype_args.start_offset,
+    session_base.canonical_year_str,
+    start_default_back
+  )
+  local end_date = time_years.resolve_years_boundary(
+    panel_subtype_args.end_date,
+    panel_subtype_args.end_offset,
+    session_base.canonical_year_str,
+    end_default_back
+  )
 
   local l_pointer_year, r_pointer_year =
     time_years.str_to_year(start_date), time_years.str_to_year(end_date)

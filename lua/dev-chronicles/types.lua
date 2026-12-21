@@ -48,10 +48,10 @@
 ---@field paused? boolean
 
 ---@class chronicles.Panel.Subtype.Args
----@field start_offset? integer
----@field end_offset? integer
----@field start_date? string
----@field end_date? string
+---@field start_offset? integer Number of periods to offset backward from the current period (0 = the current period)
+---@field end_offset? integer Number of periods to offset backward from the current period (0 = the current period)
+---@field start_date? string 'DD.MM.YYYY' (Days), 'MM.YYYY' (Months), 'YYYY' (Years)
+---@field end_date? string 'DD.MM.YYYY' (Days), 'MM.YYYY' (Months), 'YYYY' (Years)
 
 ---@class chronicles.Dashboard.FinalProjectData
 ---@field project_id string

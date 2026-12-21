@@ -36,6 +36,23 @@ function M.get_previous_year(start_year, offset)
   return tostring(year - offset)
 end
 
+---Resolves one period boundary into a 'YYYY' year string. An explicit date
+---takes precedence over the offset, which takes precedence over
+---`default_offset`. Offsets count years back from `current_year_str`
+---(0 = the current year itself).
+---@param year_str? string 'YYYY'
+---@param offset? integer Years back from the current year
+---@param current_year_str string 'YYYY'
+---@param default_offset integer Years back from the current year
+---@return string 'YYYY'
+function M.resolve_years_boundary(year_str, offset, current_year_str, default_offset)
+  if year_str then
+    M.str_to_year(year_str) -- validates
+    return year_str
+  end
+  return M.get_previous_year(current_year_str, offset or default_offset)
+end
+
 ---@param timestamp? integer
 ---@return string
 function M.get_year_str(timestamp)
@@ -129,7 +146,7 @@ end
 ---@param year_str string (YYYY)
 ---@return number
 function M.str_to_year(year_str)
-  local y = tonumber(year_str)
+  local y = tonumber(year_str:match('^(%d%d%d%d)$'))
   if not (y and y >= 1 and y <= 9999) then
     notify.fatal('Invalid year string date (YYYY): ' .. year_str)
   end

@@ -1,9 +1,19 @@
-local M = {}
+local M = {
+  ---@type table<string, string> Panel.Subtype.Args field types
+  _panel_subtype_arg_types = {
+    start_offset = 'number',
+    end_offset = 'number',
+    start_date = 'string',
+    end_date = 'string',
+  },
+}
 
 ---@param panel_type chronicles.Panel.Type
 ---@param panel_subtype chronicles.Panel.Subtype
 ---@param panel_subtype_args? chronicles.Panel.Subtype.Args
 function M.panel(panel_type, panel_subtype, panel_subtype_args)
+  M._validate_panel_subtype_arg_types(panel_subtype_args)
+
   local storage_paths = require('dev-chronicles.utils.storage_paths')
 
   local data = require('dev-chronicles.utils.data').load_data(storage_paths.get_data_file())
@@ -59,6 +69,31 @@ function M.panel(panel_type, panel_subtype, panel_subtype_args)
 
   if panel_data then
     render.render(panel_data)
+  end
+end
+
+---@param panel_subtype_args? chronicles.Panel.Subtype.Args
+function M._validate_panel_subtype_arg_types(panel_subtype_args)
+  local notify = require('dev-chronicles.utils.notify')
+
+  if panel_subtype_args == nil then
+    return
+  end
+
+  if type(panel_subtype_args) ~= 'table' then
+    notify.fatal(('panel_subtype_args must be a table, got %s'):format(type(panel_subtype_args)))
+  end
+
+  for key, value in pairs(panel_subtype_args) do
+    local expected_type = M._panel_subtype_arg_types[key]
+    if not expected_type then
+      notify.fatal('Unknown Panel.Subtype.Args field: ' .. key)
+    end
+    if type(value) ~= expected_type then
+      notify.fatal(
+        ('Panel.Subtype.Args.%s must be a %s, got %s'):format(key, expected_type, type(value))
+      )
+    end
   end
 end
 

@@ -49,8 +49,7 @@ function M.dashboard(data, panel_subtype, panel_subtype_args, opts, session_base
     dashboard_data = dashboard_data_extraction.get_dashboard_data_days(
       data,
       session_base.canonical_today_str,
-      start_offset,
-      end_offset,
+      panel_subtype_args,
       dashboard_type_options.n_by_default,
       dashboard_type_options.header.period_indicator,
       dashboard_type_options.header.top_projects.enable,
@@ -64,8 +63,7 @@ function M.dashboard(data, panel_subtype, panel_subtype_args, opts, session_base
     dashboard_data = dashboard_data_extraction.get_dashboard_data_months(
       data,
       session_base,
-      panel_subtype_args.start_date,
-      panel_subtype_args.end_date,
+      panel_subtype_args,
       dashboard_type_options.n_by_default,
       dashboard_type_options.header.period_indicator,
       dashboard_type_options.header.top_projects.enable
@@ -75,8 +73,7 @@ function M.dashboard(data, panel_subtype, panel_subtype_args, opts, session_base
     dashboard_data = dashboard_data_extraction.get_dashboard_data_years(
       data,
       session_base,
-      panel_subtype_args.start_date,
-      panel_subtype_args.end_date,
+      panel_subtype_args,
       dashboard_type_options.n_by_default,
       dashboard_type_options.header.period_indicator,
       dashboard_type_options.header.top_projects.enable

@@ -18,7 +18,7 @@ end
 ---@param month_year_str string Date in format: 'MM.YYYY'
 ---@return integer, integer: month, year
 function M.extract_month_year(month_year_str)
-  local month, year = month_year_str:match('(%d%d)%.(%d%d%d%d)')
+  local month, year = month_year_str:match('^(%d%d)%.(%d%d%d%d)$')
   month, year = tonumber(month), tonumber(year)
   if not (month and year) then
     notify.fatal('Invalid month-year string date (MM.YYYY): ' .. month_year_str)
@@ -49,6 +49,23 @@ function M.get_previous_month(start_month, offset)
   end
 
   return string.format('%02d.%d', month, year)
+end
+
+---Resolves one period boundary into a 'MM.YYYY' month string. An explicit
+---date takes precedence over the offset, which takes precedence over
+---`default_offset`. Offsets count months back from `current_month_str`
+---(0 = the current month itself).
+---@param month_str? string 'MM.YYYY'
+---@param offset? integer Months back from the current month
+---@param current_month_str string 'MM.YYYY'
+---@param default_offset integer Months back from the current month
+---@return string 'MM.YYYY'
+function M.resolve_months_boundary(month_str, offset, current_month_str, default_offset)
+  if month_str then
+    M.extract_month_year(month_str) -- validates
+    return month_str
+  end
+  return M.get_previous_month(current_month_str, offset or default_offset)
 end
 
 ---Accepts a month-year string in format: 'MM.YYYY' and transforms it into a

@@ -50,7 +50,7 @@ end
 ---@param day_month_year_str string Date in format: 'DD.MM.YYYY'
 ---@return integer, integer, integer: day, month, year
 function M.extract_day_month_year(day_month_year_str)
-  local day, month, year = day_month_year_str:match('(%d%d).(%d%d)%.(%d%d%d%d)')
+  local day, month, year = day_month_year_str:match('^(%d%d)%.(%d%d)%.(%d%d%d%d)$')
   day, month, year = tonumber(day), tonumber(month), tonumber(year)
   if not (day and month and year) then
     notify.fatal('Invalid day-month-year string date: ' .. day_month_year_str)
@@ -86,6 +86,23 @@ function M.get_previous_day(start_day, offset)
 
   ---@type string
   return os.date('%d.%m.%Y', prev_ts)
+end
+
+---Resolves one period boundary into a 'DD.MM.YYYY' day string. An explicit
+---date takes precedence over the offset, which takes precedence over
+---`default_offset`. Offsets count days back from `current_day_str`
+---(0 = the current day itself).
+---@param day_str? string 'DD.MM.YYYY'
+---@param offset? integer Days back from the current day
+---@param current_day_str string 'DD.MM.YYYY'
+---@param default_offset integer Days back from the current day
+---@return string 'DD.MM.YYYY'
+function M.resolve_days_boundary(day_str, offset, current_day_str, default_offset)
+  if day_str then
+    M.extract_day_month_year(day_str) -- validates
+    return day_str
+  end
+  return M.get_previous_day(current_day_str, offset or default_offset)
 end
 
 ---Accepts a day-month-year string in format: 'DD.MM.YYYY' and transforms it into a

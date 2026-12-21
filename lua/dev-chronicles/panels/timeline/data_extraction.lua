@@ -10,8 +10,7 @@ local notify = require('dev-chronicles.utils.notify')
 ---@param abbr_labels_opts chronicles.Options.Timeline.Section.SegmentAbbrLabels
 ---@param random_proj_coloring boolean
 ---@param optimize_storage_for_x_days integer
----@param start_offset? integer
----@param end_offset? integer
+---@param panel_subtype_args chronicles.Panel.Subtype.Args
 ---@return chronicles.Timeline.Data?
 function M.get_timeline_data_days(
   data,
@@ -21,22 +20,29 @@ function M.get_timeline_data_days(
   abbr_labels_opts,
   random_proj_coloring,
   optimize_storage_for_x_days,
-  start_offset,
-  end_offset
+  panel_subtype_args
 )
   local time_days = require('dev-chronicles.core.time.days')
 
-  start_offset = start_offset or n_days_by_default - 1
-  end_offset = end_offset or 0
-
   local DAY_SEC = 86400
-  local start_str = time_days.get_previous_day(canonical_today_str, start_offset)
-  local end_str = time_days.get_previous_day(canonical_today_str, end_offset)
+  local start_str = time_days.resolve_days_boundary(
+    panel_subtype_args.start_date,
+    panel_subtype_args.start_offset,
+    canonical_today_str,
+    n_days_by_default - 1
+  )
+  local end_str = time_days.resolve_days_boundary(
+    panel_subtype_args.end_date,
+    panel_subtype_args.end_offset,
+    canonical_today_str,
+    0
+  )
   local unnormalized_start_ts = time_days.convert_day_str_to_timestamp(start_str)
   -- Adding half a day should handle DST issues given any reasonable time range. Not pretty, but no overhead.
   local start_ts = unnormalized_start_ts + 43200
   local end_ts = time_days.convert_day_str_to_timestamp(end_str, true)
   local canonical_today_timestamp = time_days.convert_day_str_to_timestamp(canonical_today_str)
+  local n_days_this_period = math.floor((end_ts - start_ts) / DAY_SEC) + 1
   local days_abbrs = abbr_labels_opts.date_abbrs
 
   if start_ts > end_ts then
@@ -51,9 +57,9 @@ function M.get_timeline_data_days(
 
     if start_ts < oldest_allowed_ts then
       notify.warn(
-        ('start date of the requested period — %s — is older than the last %d stored days (optimize_storage_for_x_days). Since the storage optimization is done lazily, the data past this point could be incorrect. To see it, increase the optimize_storage_for_x_days option.'):format(
-          start_str,
-          optimize_storage_for_x_days
+        ('Day data is only kept for the last %d days (optimize_storage_for_x_days), and the requested period starts on %s, which is before that window. Days that far back may have already been lazily pruned, so the displayed times could be incomplete. To see it anyway or retain more day data, increase the optimize_storage_for_x_days option.'):format(
+          optimize_storage_for_x_days,
+          start_str
         )
       )
       return
@@ -134,7 +140,7 @@ function M.get_timeline_data_days(
     does_include_curr_date = canonical_today_timestamp >= unnormalized_start_ts
       and canonical_today_timestamp <= end_ts,
     time_period_str = time_days.get_time_period_str_days(
-      start_offset - end_offset + 1,
+      n_days_this_period,
       start_str,
       end_str,
       canonical_today_str,
@@ -155,8 +161,7 @@ end
 ---@param period_indicator_opts chronicles.Options.Common.Header.PeriodIndicator
 ---@param abbr_labels_opts chronicles.Options.Timeline.Section.SegmentAbbrLabels
 ---@param random_proj_coloring boolean
----@param start_month? string: MM.YYYY
----@param end_month? string: MM.YYYY
+---@param panel_subtype_args chronicles.Panel.Subtype.Args
 ---@return chronicles.Timeline.Data?
 function M.get_timeline_data_months(
   data,
@@ -165,14 +170,22 @@ function M.get_timeline_data_months(
   period_indicator_opts,
   abbr_labels_opts,
   random_proj_coloring,
-  start_month,
-  end_month
+  panel_subtype_args
 )
   local time_months = require('dev-chronicles.core.time.months')
 
-  start_month = start_month
-    or time_months.get_previous_month(session_base.canonical_month_str, n_months_by_default - 1)
-  end_month = end_month or session_base.canonical_month_str
+  local start_month = time_months.resolve_months_boundary(
+    panel_subtype_args.start_date,
+    panel_subtype_args.start_offset,
+    session_base.canonical_month_str,
+    n_months_by_default - 1
+  )
+  local end_month = time_months.resolve_months_boundary(
+    panel_subtype_args.end_date,
+    panel_subtype_args.end_offset,
+    session_base.canonical_month_str,
+    0
+  )
 
   local l_pointer_month, l_pointer_year = time_months.extract_month_year(start_month)
   local r_pointer_month, r_pointer_year = time_months.extract_month_year(end_month)
@@ -298,8 +311,7 @@ end
 ---@param n_years_by_default integer
 ---@param period_indicator_opts chronicles.Options.Common.Header.PeriodIndicator
 ---@param random_proj_coloring boolean
----@param start_year? string: YYYY
----@param end_year? string: YYYY
+---@param panel_subtype_args chronicles.Panel.Subtype.Args
 ---@return chronicles.Timeline.Data?
 function M.get_timeline_data_years(
   data,
@@ -307,14 +319,22 @@ function M.get_timeline_data_years(
   n_years_by_default,
   period_indicator_opts,
   random_proj_coloring,
-  start_year,
-  end_year
+  panel_subtype_args
 )
   local time_years = require('dev-chronicles.core.time.years')
 
-  start_year = start_year
-    or time_years.get_previous_year(session_base.canonical_year_str, n_years_by_default - 1)
-  end_year = end_year or session_base.canonical_year_str
+  local start_year = time_years.resolve_years_boundary(
+    panel_subtype_args.start_date,
+    panel_subtype_args.start_offset,
+    session_base.canonical_year_str,
+    n_years_by_default - 1
+  )
+  local end_year = time_years.resolve_years_boundary(
+    panel_subtype_args.end_date,
+    panel_subtype_args.end_offset,
+    session_base.canonical_year_str,
+    0
+  )
 
   local start_ts = time_years.convert_year_str_to_timestamp(start_year)
   local end_ts = time_years.convert_year_str_to_timestamp(end_year, true)

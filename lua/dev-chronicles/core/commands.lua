@@ -25,19 +25,19 @@ function M._setup_the_command(startup_opts)
       api.panel(
         enums.PanelType.Dashboard,
         enums.PanelSubtype.Days,
-        { start_offset = tonumber(args[2]), end_offset = tonumber(args[3]) }
+        M._parse_period_args(args[2], args[3])
       )
     elseif first_arg == 'months' then
       api.panel(
         enums.PanelType.Dashboard,
         enums.PanelSubtype.Months,
-        { start_date = args[2], end_date = args[3] }
+        M._parse_period_args(args[2], args[3])
       )
     elseif first_arg == 'years' then
       api.panel(
         enums.PanelType.Dashboard,
         enums.PanelSubtype.Years,
-        { start_date = args[2], end_date = args[3] }
+        M._parse_period_args(args[2], args[3])
       )
     elseif first_arg == 'today' then
       api.panel(enums.PanelType.Dashboard, enums.PanelSubtype.Days, { start_offset = 0 })
@@ -85,19 +85,19 @@ function M._setup_the_command(startup_opts)
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Days,
-          { start_offset = tonumber(args[3]), end_offset = tonumber(args[4]) }
+          M._parse_period_args(args[3], args[4])
         )
       elseif args[2] == 'months' then
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Months,
-          { start_date = args[3], end_date = args[4] }
+          M._parse_period_args(args[3], args[4])
         )
       elseif args[2] == 'years' then
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Years,
-          { start_date = args[3], end_date = args[4] }
+          M._parse_period_args(args[3], args[4])
         )
       elseif args[2] == 'all' then
         api.panel(enums.PanelType.Timeline, enums.PanelSubtype.All)
@@ -105,7 +105,7 @@ function M._setup_the_command(startup_opts)
         api.panel(
           enums.PanelType.Timeline,
           enums.PanelSubtype.Days,
-          { start_offset = tonumber(args[2]), end_offset = tonumber(args[3]) }
+          M._parse_period_args(args[2], args[3])
         )
       end
     elseif first_arg == 'pause' then
@@ -118,8 +118,9 @@ function M._setup_the_command(startup_opts)
       end
     else
       notify.notify(
-        'Usage: :DevChronicles [all | days [start_offset [end_offset]] |'
-          .. 'months [start_date [end_date]] | today | week | info | abort | clean | logs | validate | pause]'
+        'Usage: :DevChronicles [all | days [offset|DD.MM.YYYY [offset|DD.MM.YYYY]] |'
+          .. ' months [MM.YYYY|offset [MM.YYYY|offset]] | years [YYYY|offset [YYYY|offset]]'
+          .. ' | today | week | info | abort | clean | logs | validate | pause]'
       )
     end
   end, {
@@ -150,11 +151,11 @@ function M._setup_the_command(startup_opts)
         if split[2] == 'timeline' or split[2] == 'tl' then
           return { 'days', 'months', 'years', 'all' }
         elseif split[2] == 'days' then
-          return { 'X' }
+          return { 'DD.MM.YYYY', 'N' }
         elseif split[2] == 'months' then
-          return { 'MM.YYYY' }
+          return { 'MM.YYYY', 'N' }
         elseif split[2] == 'years' then
-          return { 'YYYY' }
+          return { 'YYYY', 'N' }
         elseif split[2] == 'config' then
           return { 'default' }
         elseif split[2] == 'logs' then
@@ -187,6 +188,30 @@ function M._setup_autocmds(startup_opts)
       )
     end,
   })
+end
+
+---@param start_token? string
+---@param end_token? string
+---@return chronicles.Panel.Subtype.Args panel_subtype_args
+function M._parse_period_args(start_token, end_token)
+  ---@type chronicles.Panel.Subtype.Args
+  local args = {}
+
+  local start_offset = start_token and start_token:match('^%d%d?%d?$')
+  if start_offset then
+    args.start_offset = tonumber(start_offset)
+  else
+    args.start_date = start_token
+  end
+
+  local end_offset = end_token and end_token:match('^%d%d?%d?$')
+  if end_offset then
+    args.end_offset = tonumber(end_offset)
+  else
+    args.end_date = end_token
+  end
+
+  return args
 end
 
 return M
