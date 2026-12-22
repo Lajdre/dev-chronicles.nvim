@@ -43,7 +43,7 @@ function M.clean_projects_day_data()
 
   if not optimize_storage_for_x_days then
     require('dev-chronicles.utils.notify').warn(
-      '[dev-chronicles: clean_projects_day_data] track_days.optimize_storage_for_x_days is set to nil and it needs to be an integer for this operation'
+      '[clean_projects_day_data] track_days.optimize_storage_for_x_days is set to nil and it needs to be an integer for this operation'
     )
     return
   end

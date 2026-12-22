@@ -91,7 +91,9 @@ function M.update_chronicles_data_with_session_data(
     current_project.by_day[today_key] = (current_project.by_day[today_key] or 0) + session_time
 
     if clean_days_data and track_days.optimize_storage_for_x_days then
-      local should_clean = now_ts - current_project.last_cleaned >= 2592000
+      -- Half of the optimize_storage_for_x_days window, capped at 60 days.
+      local min_clean_interval = math.min(track_days.optimize_storage_for_x_days * 43200, 5184000)
+      local should_clean = now_ts - current_project.last_cleaned >= min_clean_interval
       if should_clean then
         M.cleanup_project_day_data(current_project, track_days.optimize_storage_for_x_days, now_ts)
       end

@@ -23,7 +23,7 @@ local M = {
     extend_today_to_4am = true,
     track_days = {
       enable = true,
-      optimize_storage_for_x_days = 30,
+      optimize_storage_for_x_days = nil,
     },
     backup = {
       interval = 1296000,

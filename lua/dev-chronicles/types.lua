@@ -355,7 +355,7 @@
 
 ---@class chronicles.Options.TrackDays
 ---@field enable boolean
----@field optimize_storage_for_x_days? integer
+---@field optimize_storage_for_x_days? integer: lazy, at most half the window past it, capped at 60 daysq; only the currently worked on project is checked
 
 ---@alias chronicles.Options.HighlightDefinitions.Definition { fg?: string, bg?: string, bold?: boolean, italic?: boolean, underline?: boolean }
 
