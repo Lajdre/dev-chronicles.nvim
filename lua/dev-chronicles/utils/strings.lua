@@ -75,6 +75,15 @@ function M._separate_project_name(project_name)
   return result
 end
 
+---Returns the project name with separators (`_`, `-`, and `.`) replaced by a
+---single space, with leading and trailing separators removed.
+---@param project_name string
+---@return string
+function M.prettify_project_name(project_name)
+  local trimmed = project_name:match('^[_.-]*(.-)[_.-]*$')
+  return (trimmed:gsub('[_.-]+', ' '))
+end
+
 ---TODO: remove checks
 ---String substring compatible with multibyte characters.
 ---Start index: i. End index: j.

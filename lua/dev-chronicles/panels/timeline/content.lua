@@ -143,7 +143,8 @@ function M.set_header_lines_hl(
   local current_header_line = 1
 
   for _, project_id in ipairs(timeline_data.sorted_project_ids) do
-    local project_name = string_utils.get_project_name(project_id)
+    local project_name =
+      string_utils.prettify_project_name(string_utils.get_project_name(project_id))
     local entry_disp_width = vim.fn.strdisplaywidth(project_name) + project_prefix_disp_width
 
     while current_header_line <= n_header_lines do
