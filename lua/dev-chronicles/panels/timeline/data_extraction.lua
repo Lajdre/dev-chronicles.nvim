@@ -126,7 +126,7 @@ function M.get_timeline_data_days(
     end
   end
 
-  if abbr_labels_opts.locale then
+  if orig_locale then
     os.setlocale(orig_locale, 'time')
   end
 
@@ -274,7 +274,7 @@ function M.get_timeline_data_months(
     end
   end
 
-  if abbr_labels_opts.locale then
+  if orig_locale then
     os.setlocale(orig_locale, 'time')
   end
 
