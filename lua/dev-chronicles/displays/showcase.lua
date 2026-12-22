@@ -12,6 +12,10 @@ function M.display_showcase(panel_type, panel_subtype)
   opts.timeline.timeline_months.segment_abbr_labels.locale = 'C'
   opts.timeline.timeline_years.segment_abbr_labels.locale = 'C'
 
+  if opts.dashboard.use_extra_default_dashboard_bar_reprs then
+    vim.list_extend(opts.dashboard.bar_reprs, opts.dashboard.extra_default_params_bar_reprs)
+  end
+
   local sample_data, mock_now =
     require('dev-chronicles.utils.sample_data').get_sample_chronicles_data()
 
