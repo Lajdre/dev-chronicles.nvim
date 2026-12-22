@@ -11,7 +11,7 @@ function M.get_sample_chronicles_data()
     last_data_write = mock_now,
     schema_version = 1,
     projects = {
-      llvm = {
+      ffmpeg = {
         total_time = 113700,
         by_year = {
           ['2025'] = {
@@ -42,7 +42,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('30.10.2025'),
         color = 'E9842C',
       },
-      tiktoken = {
+      xla = {
         total_time = 63200,
         by_year = {
           ['2025'] = {
@@ -75,7 +75,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('29.10.2025'),
         color = '67AB6F',
       },
-      ffmpeg = {
+      ratty = {
         total_time = 189200,
         by_year = {
           ['2025'] = {
@@ -138,7 +138,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('27.10.2025'),
         color = '2e77c1',
       },
-      tinygrad = {
+      zellij = {
         total_time = 62200,
         by_year = {
           ['2025'] = {
@@ -197,7 +197,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('26.10.2025'),
         color = 'b09e5e',
       },
-      neovim = {
+      graphene_os = {
         total_time = 103500,
         by_year = {
           ['2025'] = {
@@ -215,7 +215,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('26.10.2025'),
         color = 'a4e635',
       },
-      wezterm = {
+      temple_os = {
         total_time = 28300,
         by_year = {
           ['2025'] = {
@@ -232,7 +232,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('26.10.2025'),
         color = '2dd4bf',
       },
-      xla = {
+      apollo_11 = {
         total_time = 49500,
         by_year = {
           ['2025'] = {
@@ -249,7 +249,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('26.10.2025'),
         color = 'f9ca24',
       },
-      fzf = {
+      openpilot = {
         total_time = 27500,
         by_year = {
           ['2025'] = {
@@ -283,7 +283,7 @@ function M.get_sample_chronicles_data()
         last_cleaned = time_days.convert_day_str_to_timestamp('26.09.2025'),
         color = '00d9ff',
       },
-      ripgrep = {
+      hydra = {
         total_time = 18500,
         by_year = {
           ['2025'] = {
