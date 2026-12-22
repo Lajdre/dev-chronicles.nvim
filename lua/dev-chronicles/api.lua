@@ -55,9 +55,7 @@ function M.clean_projects_day_data()
     return
   end
 
-  for _, project_data in pairs(data.projects) do
-    chronicles_data_ops.cleanup_project_day_data(project_data, optimize_storage_for_x_days, now_ts)
-  end
+  chronicles_data_ops.clean_all_projects_day_data(data, optimize_storage_for_x_days, now_ts)
 
   data_utils.save_data(data, data_file, startup_opts.backup, now_ts)
 end

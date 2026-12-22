@@ -56,6 +56,7 @@ function M.load_data(data_file)
       tracking_start = now_ts,
       last_data_write = now_ts,
       last_backup = now_ts,
+      last_global_clean = now_ts,
       schema_version = 1,
       projects = {},
     }
