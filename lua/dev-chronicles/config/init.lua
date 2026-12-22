@@ -125,9 +125,9 @@ function M._make_defaults_opts(startup_opts_defaults, default_dashboard_vars)
           },
         },
         {
-          header = { ' ╔══▣◎▣══╗ ' },
+          header = { ' ╔═══◎═══╗ ' },
           body = { '║       ║' },
-          footer = { ' ╚══▣◎▣══╝ ' },
+          footer = { ' ╚═══◎═══╝ ' },
         },
         {
           header = {
