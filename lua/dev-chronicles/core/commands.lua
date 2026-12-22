@@ -111,10 +111,40 @@ function M._setup_the_command(startup_opts)
     elseif first_arg == 'pause' then
       require('dev-chronicles.displays.paused').display_pause(startup_opts.extend_today_to_4am)
     elseif first_arg == 'showcase' then
-      if args[2] == 'months' then
-        require('dev-chronicles.displays.showcase').display_showcase(enums.PanelSubtype.Months)
-      else
-        require('dev-chronicles.displays.showcase').display_showcase(enums.PanelSubtype.Days)
+      local second_arg = args[2]
+      if second_arg == nil or second_arg == 'days' then
+        require('dev-chronicles.displays.showcase').display_showcase(
+          enums.PanelType.Dashboard,
+          enums.PanelSubtype.Days
+        )
+      elseif second_arg == 'months' then
+        require('dev-chronicles.displays.showcase').display_showcase(
+          enums.PanelType.Dashboard,
+          enums.PanelSubtype.Months
+        )
+      elseif second_arg == 'years' then
+        require('dev-chronicles.displays.showcase').display_showcase(
+          enums.PanelType.Dashboard,
+          enums.PanelSubtype.Years
+        )
+      elseif second_arg == 'timeline' or second_arg == 'tl' then
+        local third_arg = args[3]
+        if third_arg == nil or third_arg == 'days' then
+          require('dev-chronicles.displays.showcase').display_showcase(
+            enums.PanelType.Timeline,
+            enums.PanelSubtype.Days
+          )
+        elseif third_arg == 'months' then
+          require('dev-chronicles.displays.showcase').display_showcase(
+            enums.PanelType.Timeline,
+            enums.PanelSubtype.Months
+          )
+        elseif third_arg == 'years' then
+          require('dev-chronicles.displays.showcase').display_showcase(
+            enums.PanelType.Timeline,
+            enums.PanelSubtype.Years
+          )
+        end
       end
     else
       notify.notify(
