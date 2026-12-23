@@ -33,7 +33,17 @@ function M.dashboard(data, panel_subtype, panel_subtype_args, opts, session_base
       return
     end
 
-    if opts.dashboard.dsh_days_today_force_precise_time and start_offset == 0 then
+    local resolved_start_str = require('dev-chronicles.core.time.days').resolve_days_boundary(
+      panel_subtype_args.start_date,
+      panel_subtype_args.start_offset,
+      session_base.canonical_today_str,
+      opts.dashboard.dashboard_days.n_by_default - 1
+    )
+
+    if
+      opts.dashboard.dsh_days_today_force_precise_time
+      and resolved_start_str == session_base.canonical_today_str
+    then
       ---@type chronicles.Options.Dashboard.Section
       dashboard_type_options = vim.deepcopy(opts.dashboard.dashboard_days)
       dashboard_type_options.project_total_time.as_hours_min = false
