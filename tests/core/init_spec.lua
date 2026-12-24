@@ -1,4 +1,5 @@
 local core = require('dev-chronicles.core')
+local utils = require('dev-chronicles.utils')
 
 describe('core.is_project', function()
   local real_os_homedir
@@ -262,4 +263,53 @@ describe('core.is_project', function()
       assert.are.equal('personal-blog', project_name)
     end
   )
+
+  describe('on windows', function()
+    local real_is_windows
+
+    before_each(function()
+      real_is_windows = utils._is_windows
+      utils._is_windows = true
+    end)
+
+    after_each(function()
+      utils._is_windows = real_is_windows
+    end)
+
+    it('tracks a project when the cwd case differs from the lowercased config paths', function()
+      local f = new_test_fixture()
+      f.cwd = 'C:/Users/user/projects/Foo'
+      f.tracked_parent_dirs = { 'c:/users/user/projects/' }
+
+      local project_id, project_name = core.is_project(
+        f.cwd,
+        f.tracked_parent_dirs,
+        f.tracked_dirs,
+        f.exclude_dirs_absolute,
+        f.parsed_exclude_subdirs_relative_map,
+        f.differentiate_projects_by_folder_not_path
+      )
+
+      assert.are.equal('foo', project_id)
+      assert.are.equal('foo', project_name)
+    end)
+
+    it('tracks a directly tracked directory with case-differing cwd', function()
+      local f = new_test_fixture()
+      f.cwd = 'C:/Users/user/projects/Foo'
+      f.tracked_dirs = { 'c:/users/user/projects/foo/' }
+
+      local project_id, project_name = core.is_project(
+        f.cwd,
+        f.tracked_parent_dirs,
+        f.tracked_dirs,
+        f.exclude_dirs_absolute,
+        f.parsed_exclude_subdirs_relative_map,
+        f.differentiate_projects_by_folder_not_path
+      )
+
+      assert.are.equal('foo', project_id)
+      assert.are.equal('foo', project_name)
+    end)
+  end)
 end)
