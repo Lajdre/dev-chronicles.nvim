@@ -26,7 +26,7 @@ function M.is_project(
   local utils = require('dev-chronicles.utils')
   local string_utils = require('dev-chronicles.utils.strings')
 
-  cwd = vim.fs.normalize(cwd) .. '/'
+  cwd = utils.normalize_path(cwd)
 
   -- Because both end with a slash, if it matches, it cannot be a different dir with
   -- the same prefix
