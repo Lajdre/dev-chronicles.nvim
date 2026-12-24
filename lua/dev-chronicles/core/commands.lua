@@ -158,6 +158,11 @@ function M._setup_the_command(startup_opts)
     complete = function(_arg_lead, cmd_line, _cursor_pos)
       local split = vim.split(cmd_line, '%s+')
       local n_splits = #split
+      local period_hints = {
+        days = { 'DD.MM.YYYY', 'N' },
+        months = { 'MM.YYYY', 'N' },
+        years = { 'YYYY', 'N' },
+      }
       if n_splits == 2 then
         return {
           'days',
@@ -180,16 +185,24 @@ function M._setup_the_command(startup_opts)
       elseif n_splits == 3 then
         if split[2] == 'timeline' or split[2] == 'tl' then
           return { 'days', 'months', 'years', 'all' }
-        elseif split[2] == 'days' then
-          return { 'DD.MM.YYYY', 'N' }
-        elseif split[2] == 'months' then
-          return { 'MM.YYYY', 'N' }
-        elseif split[2] == 'years' then
-          return { 'YYYY', 'N' }
         elseif split[2] == 'config' then
           return { 'default' }
         elseif split[2] == 'logs' then
           return { 'clear' }
+        else
+          -- completing the start token of days/months/years
+          return period_hints[split[2]]
+        end
+      elseif n_splits == 4 then
+        -- 'timeline|tl <unit> <start>' or '<days|months|years> <start> <end>'
+        if split[2] == 'timeline' or split[2] == 'tl' then
+          return period_hints[split[3]]
+        end
+        return period_hints[split[2]]
+      elseif n_splits == 5 then
+        if split[2] == 'timeline' or split[2] == 'tl' then
+          -- completing the end token of 'timeline <days|months|years>'
+          return period_hints[split[3]]
         end
       end
     end,

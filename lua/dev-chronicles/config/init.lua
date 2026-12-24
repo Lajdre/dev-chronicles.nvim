@@ -182,7 +182,7 @@ function M._make_defaults_opts(startup_opts_defaults, default_dashboard_vars)
         header = {
           period_indicator = {
             time_period_str = 'last %s years',
-            time_period_str_singular = 'this years',
+            time_period_str_singular = 'this year',
           },
           window_title = ' Dev Chronicles Timeline Years ',
         },
