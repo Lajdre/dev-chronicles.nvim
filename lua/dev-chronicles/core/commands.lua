@@ -172,6 +172,7 @@ function M._setup_the_command(startup_opts)
           'timeline',
           'list',
           'time',
+          'finish',
           'pause',
           'info',
           'abort',
@@ -181,10 +182,13 @@ function M._setup_the_command(startup_opts)
           'validate',
           'today',
           'week',
+          'showcase',
         }
       elseif n_splits == 3 then
         if split[2] == 'timeline' or split[2] == 'tl' then
           return { 'days', 'months', 'years', 'all' }
+        elseif split[2] == 'showcase' then
+          return { 'days', 'months', 'years', 'timeline', 'tl' }
         elseif split[2] == 'config' then
           return { 'default' }
         elseif split[2] == 'logs' then
@@ -194,6 +198,13 @@ function M._setup_the_command(startup_opts)
           return period_hints[split[2]]
         end
       elseif n_splits == 4 then
+        if split[2] == 'showcase' then
+          -- showcase takes no period arguments
+          if split[3] == 'timeline' or split[3] == 'tl' then
+            return { 'days', 'months', 'years' }
+          end
+          return
+        end
         -- 'timeline|tl <unit> <start>' or '<days|months|years> <start> <end>'
         if split[2] == 'timeline' or split[2] == 'tl' then
           return period_hints[split[3]]
