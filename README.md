@@ -8,18 +8,22 @@ _Wouldn't you like to know..._
 <img src="./assets/dev_chronicles_showcase_days_towers.png">
 
 <br><br>
-...how much time you've spent coding on your pet project / tweaking your Neovim or OS
-config / coding last year / fixing that bug / how your latest project compares to the
-previous one that’s still on your mind / how your coding time was distributed across
-the months of the past two years / how much time you've spent on coding throughout
-your life?
+_...how much time you've spent working on your pet project / tweaking your Neovim or
+OS config / writing your thesis or your novel / coding last year / fixing that bug /
+how your latest project compares to the previous one that’s still on your mind / how
+your coding time was distributed across the months of the past two years / how much
+time you've spent on coding throughout your life?_
 <br><br>
 
 <img src="./assets/dev_chronicles_showcase_tl_months.png">
 
 <br><br>
 _Hell, I would._  
-_Your chronicles await you too._
+_Your chronicles await you too. Turn your coding history into dynamic terminal art._
+
+![Project start: 01.06.2025](https://img.shields.io/badge/project_start-01.06.2025-744882?style=for-the-badge&labelColor=28242C)
+![Actual time spent: Xh](https://img.shields.io/badge/actual_time_spent-350.7h-A84661?style=for-the-badge&labelColor=28242C)
+![Slop? No](https://img.shields.io/badge/Slop%3F-No-86651F?style=for-the-badge&labelColor=28242C)
 
 </div>
 
@@ -33,6 +37,8 @@ _Your chronicles await you too._
     bounded json.
 - This plugin has nothing to do with tracking productivity.
 - Zero dependencies.
+- Complete customization.
+- Record only what is necessary, and not a byte more.
 
 ### Install
 #### vim.pack
@@ -45,7 +51,7 @@ require('dev-chronicles').setup({ tracked_parent_dirs = { '~/projects/' } })
 return {
   'lajdre/dev-chronicles.nvim',
   opts = {
-    tracked_parent_dirs = {'~/projects/'},
+    tracked_parent_dirs = { '~/projects/' },
   },
 }
 ```
@@ -53,14 +59,14 @@ This declares that every subfolder of `~/projects/` should be treated as a proje
 `~/projects/` itself will not be tracked.
 
 You can use the `:DevChronicles showcase` command to see the visualization with
-example data, before you accumulate yours. More in [the command
-section](#the-command)
+example data, before you accumulate yours. More in [the Misc Commands
+section.](#the-command)
 
 If you don't want to track specific subfolders of the folders declared in
 `tracked_parent_dirs`, then use `exclude_subdirs_relative` to exclude them:
 ```lua
 {
-  tracked_parent_dirs = {'~/projects/', '~/work_projects/'},
+  tracked_parent_dirs = { '~/projects/', '~/work_projects/' },
   exclude_subdirs_relative = { 'no_go_zone/' },
 }
 ```
@@ -70,7 +76,7 @@ might want to track one, but not the other, there is also the `exclude_dirs_abso
 opt:
 ```lua
 {
-  tracked_parent_dirs = {'~/projects/', '~/work_projects/'},
+  tracked_parent_dirs = { '~/projects/', '~/work_projects/' },
   exclude_dirs_absolute = { '~/work_projects/no_go_zone/' },
 }
 ```
@@ -94,7 +100,7 @@ different parents. If you don't want this behaviour, set:
 ```
 
 > [!IMPORTANT]
-> If you want to track nested `tracked_parent_dirs`, an in: `tracked_parent_dirs = {
+> If you want to track nested `tracked_parent_dirs`, as in: `tracked_parent_dirs = {
 > '~/projects/nvim-plugins/', '~/projects/' }`, then you need to pass the children
 > before their parents (like in this example). Alternatively you can set
 > `sort_tracked_parent_dirs` to `true` (`false` by default) instead and pay a tiny
@@ -113,15 +119,19 @@ you're troubleshooting that.](https://github.com/MeanderingProgrammer/render-mar
 The plugin targets the latest stable Neovim release.
 
 ### The Command
-All the functionality is under the `:DevChronicles` command. You can also use the
-[lua api](#lua-api).
-For now there are three main panels and a few support panels.
-The main panels are:
-  - Dashboard: visualize data by project
-  - Timeline: visualize data in day, month, or year segments
-  - List: view and manage projects
+All the functionality is under the `:DevChronicles` command.  
+(You can also use the [lua api](#lua-api).)
 
-#### Period arguments
+Currently there are two main panels types and a few support panels:
+- **Dashboard panels** show time by projects (Days, Months, Years, and All).
+- **Timeline panels** show time by day, month, or year, with an All panel for
+  the overall total.
+- **List** lets you view and manage projects
+
+<details>
+
+<summary>Period arguments</summary>
+
 The `days`, `months`, and `years` subcommands take up to two period arguments: a start
 and an end. They work the same on the dashboard and the timeline. Each argument is
 either an offset or a date, and you can combine the two forms in any way.
@@ -133,7 +143,12 @@ either an offset or a date, and you can combine the two forms in any way.
 When only a start is given, the end is the current period. When both are omitted, the
 panel shows the last `n_by_default` periods of its section.
 
-#### Dashboard
+</details>
+
+<details>
+
+<summary>Dashboard</summary>
+
 ##### Days
 - `:DevChronicles` or `:DevChronicles days`
   - Shows the last `dashboard_days.n_by_default` (30) days.
@@ -162,9 +177,15 @@ panel shows the last `n_by_default` periods of its section.
 ##### All
 - `:DevChronicles all`
   - Displays all projects' data.
-#### Timeline
+
+</details>
+
+<details>
+
+<summary>Timeline</summary>
+
 `timeline` can be shortened to `tl` in all the commands below. The period arguments work the
-same as on the dashboard, so only a few examples are listed.
+same as with the dashboard.
 ##### Days
 - `:DevChronicles timeline` or `:DevChronicles timeline days`
   - Shows the last `timeline_days.n_by_default` (30) days.
@@ -185,7 +206,13 @@ same as on the dashboard, so only a few examples are listed.
 ##### All
 - `:DevChronicles timeline all`
   - Shows all aggregated data.
-#### Project List
+
+</details>
+
+<details>
+
+<summary>Project List</summary>
+
 - `:DevChronicles list`
   - Shows a list of all projects and allows you to perform the following actions:
     ```txt
@@ -196,7 +223,13 @@ same as on the dashboard, so only a few examples are listed.
     - q/Esc - Exit without saving changes
     - ?     - Show this help message
     ```
-#### Misc Commands
+
+</details>
+
+<details>
+
+<summary>Misc Commands</summary>
+
 - `:DevChronicles time`
   - Display the current session's time, if in a session.
 - `:DevChronicles finish`
@@ -234,9 +267,11 @@ same as on the dashboard, so only a few examples are listed.
     `showcase years` show dashboard panels. `showcase timeline`, `showcase timeline
     months`, and `showcase timeline years` show timeline panels.
 
+</details>
+
 ### Configuration
 The plugin is extremely configurable. Probably the most fun thing you can do is
-create your own custom bars
+create your own custom bars (see the full default opts).
 
 Most important non-visual opts used at startup/shutdown (defaults):
 ```lua
@@ -257,9 +292,10 @@ opts = {
     -- days). By default (`nil`) it retains all of the days. This is because, what it
     -- stores is so minimal that you would have to use it for like 100 years to notice a
     -- performance hit when writing. You can set it to for example 30, to just keep the last
-    -- 30 days. Once per 6 months it clears each project's day data if
-    -- optimize_storage_for_x_days is set (The `optimize_storage_for_x_days` optimization
-    -- is lazy, so abandoned projects would otherwise never have their day data cleaned).
+    -- 30 days. Regardless, once per 6 months it clears each project's day data if
+    -- optimize_storage_for_x_days is set (The `optimize_storage_for_x_days`
+    -- optimization is lazy, so abandoned projects would otherwise never have their day
+    -- data cleaned).
   },
   backup = {
     interval = 1296000, -- every 15 days
@@ -273,9 +309,7 @@ opts = {
 
 <summary>All of the default opts (big boy)</summary>
 
-This is the full default configuration. Treat it as a reference and pass only what you
-change to `setup()`. Tables deep-merge per key, so `header = { window_title = ' X ' }`
-keeps the other header fields. Arrays like `bar_reprs` replace wholesale.
+You can pass only what you want to change to `setup()`.
 
 ```lua
 ---@type chronicles.Options
@@ -593,8 +627,8 @@ chronicles.abort_session() -- discards the session
 chronicles.clean_projects_day_data()
 ```
 
-### Data location
-The plugin stores everything in one json file. By default at
-`stdpath('data')/dev-chronicles/dev-chronicles.json`. Backups rotate in
-`stdpath('data')/dev-chronicles/backup_dev-chronicles/`. Logs live under
-`stdpath('log')/dev-chronicles/`.
+### Support
+
+Any support is appreciated including starring the repo and reporting issues.
+
+The plugin is stable, but there is still quite a bit left to do.
