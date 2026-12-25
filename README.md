@@ -10,7 +10,7 @@ _Wouldn't you like to know..._
 <br><br>
 _...how much time you've spent working on your pet project / tweaking your Neovim or
 OS config / writing your thesis or your novel / coding last year / fixing that bug /
-how your latest project compares to the previous one that’s still on your mind / how
+how your latest project compares to the previous one that's still on your mind / how
 your coding time was distributed across the months of the past two years / how much
 time you've spent on coding throughout your life?_
 <br><br>
@@ -38,7 +38,7 @@ _Your chronicles await you too. Turn your coding history into dynamic terminal a
 - This plugin has nothing to do with tracking productivity.
 - Zero dependencies.
 - Complete customization.
-- Record only what is necessary, and not a byte more.
+- Record only what's worth keeping, and not a byte more.
 
 ### Install
 #### vim.pack
@@ -122,7 +122,7 @@ The plugin targets the latest stable Neovim release.
 All the functionality is under the `:DevChronicles` command.  
 (You can also use the [lua api](#lua-api).)
 
-Currently there are two main panels types and a few support panels:
+Currently, there are two main panel types and a few support panels:
 - **Dashboard panels** show time by projects (Days, Months, Years, and All).
 - **Timeline panels** show time by day, month, or year, with an All panel for
   the overall total.
@@ -241,7 +241,7 @@ same as with the dashboard.
     `optimize_storage_for_x_days` days. Day data is also cleaned lazily at the end of a
     session: the current project when it is due, and every project once per 6 months.
 - `:DevChronicles validate`
-  - Validates that each year’s monthly times add up to its total_time, each project’s
+  - Validates that each year's monthly times add up to its total_time, each project's
     yearly times add up to its total_time, and all project totals add up to
     global_time.
 - `:DevChronicles pause`
