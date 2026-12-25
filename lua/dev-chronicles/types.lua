@@ -322,6 +322,7 @@
 ---@field n_by_default integer
 ---@field window_height integer
 ---@field window_width integer
+---@field window_border? string[]
 ---@field random_proj_coloring boolean
 ---@field header chronicles.Options.Timeline.Header
 ---@field segment_time_labels chronicles.Options.Timeline.Section.SegmentTimeLabels

@@ -123,7 +123,7 @@ function M.dashboard(data, panel_subtype, panel_subtype_args, opts, session_base
     window_dimensions = window_dimensions,
     buf_name = 'Dev Chronicles Dashboard',
     window_title = dashboard_type_options.header.window_title,
-    window_boarder = dashboard_type_options.window_border,
+    window_border = dashboard_type_options.window_border,
   }
 end
 

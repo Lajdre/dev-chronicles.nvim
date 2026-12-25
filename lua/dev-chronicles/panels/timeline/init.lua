@@ -107,7 +107,7 @@ function M.timeline(data, panel_subtype, panel_subtype_args, opts, session_base,
     window_dimensions = window_dimensions,
     buf_name = 'Dev Chronicles Timeline',
     window_title = timeline_type_options.header.window_title,
-    window_boarder = nil, -- TODO: todo
+    window_border = timeline_type_options.window_border,
   }
 end
 
