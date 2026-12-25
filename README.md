@@ -49,7 +49,7 @@ require('dev-chronicles').setup({ tracked_parent_dirs = { '~/projects/' } })
 #### Lazy.nvim
 ```lua
 return {
-  'lajdre/dev-chronicles.nvim',
+  'Lajdre/dev-chronicles.nvim',
   opts = {
     tracked_parent_dirs = { '~/projects/' },
   },
@@ -58,9 +58,9 @@ return {
 This declares that every subfolder of `~/projects/` should be treated as a project.
 `~/projects/` itself will not be tracked.
 
-You can use the `:DevChronicles showcase` command to see the visualization with
-example data, before you accumulate yours. More in [the Misc Commands
-section.](#the-command)
+You can use the `:DevChronicles showcase` command to see the visualizations with
+example data before you accumulate yours. More in the [misc commands](#the-command)
+section. I'm not gonna spoil all of them in the readme.
 
 If you don't want to track specific subfolders of the folders declared in
 `tracked_parent_dirs`, then use `exclude_subdirs_relative` to exclude them:
@@ -115,7 +115,7 @@ different parents. If you don't want this behaviour, set:
 > make sense to force load it.
 
 The plugin assumes that you have a patched Nerd Font installed. [A good resource if
-you're troubleshooting that.](https://github.com/MeanderingProgrammer/render-markdown.nvim/wiki/Fonts).
+you're troubleshooting that](https://github.com/MeanderingProgrammer/render-markdown.nvim/wiki/Fonts).
 The plugin targets the latest stable Neovim release.
 
 ### The Command
